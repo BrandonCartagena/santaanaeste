@@ -2,7 +2,7 @@ import { boot } from 'quasar/wrappers';
 import axios from 'axios';
 import { Notify } from 'quasar';
 
-const CLOUD_WORKER_URL = 'https://meta-feed-proxy.brandonsteven2017.workers.dev';
+const CLOUD_WORKER_URL = 'https://pruebareal.brandonsteven2017.workers.dev/';
 
 const workerUrl =
   import.meta.env.VITE_NEWS_API_URL ||

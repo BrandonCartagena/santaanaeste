@@ -17,6 +17,7 @@
   "dependencies": {
     "@quasar/extras": "^2.1.0",
     "axios": "^1.20.0",
+    "leaflet": "^1.9.4",
     "pinia": "^4.0.2",
     "pinia-plugin-persistedstate": "^4.7.1",
     "quasar": "^2.35.1",

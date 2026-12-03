@@ -12,6 +12,13 @@
         @refresh="newsStore.fetchNews({ force: true })"
       />
     </div>
+    <div class="container q-pa-md q-pa-lg-md">
+      <MapaMunicipal
+        titulo="Explora Santa Ana Este"
+        subtitulo="Lugares destacados en Coatepeque y El Congo"
+        json-url="https://raw.githubusercontent.com/BrandonCartagena/puntosdeinteres/main/puntos_interes.json"
+      />
+    </div>
   </q-page>
 </template>
 
@@ -21,6 +28,7 @@ import HeroBanner from '../components/HeroBanner.vue'
 import NewsFeed from '../components/NewsFeed.vue'
 import QuickServicesGrid from '../components/QuickServicesGrid.vue'
 import { useNewsStore } from '../stores/newsStore'
+import MapaMunicipal from '@/components/MapaMunicipal.vue'
 
 defineOptions({
   name: 'IndexPage',

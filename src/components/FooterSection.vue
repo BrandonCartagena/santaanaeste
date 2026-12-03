@@ -103,7 +103,7 @@
               size="sm"
               color="grey-4"
               aria-label="Sitio web"
-              href="https://www.alcaldiasantaanaeste.gob.sv"
+              href="https://www.transparencia.gob.sv/institutions/santa-ana-este"
               target="_blank"
             />
             <q-btn
@@ -129,10 +129,16 @@
         </div>
         <div class="col-12 col-sm-auto">
           <div class="row justify-center justify-sm-end q-gutter-md">
-            <a href="#" class="footer-link">Aviso de privacidad</a>
-            <a href="#" class="footer-link">Términos de uso</a>
+            <q-btn flat no-caps label="Términos de uso" to="/terminos_uso" class="nav-btn" />
+            <q-btn flat no-caps label="Aviso de privacidad" to="/aviso_privacidad" class="nav-btn" />
           </div>
         </div>
+        <span class="justify-end text-caption text-grey-5 cursor-pointer">
+          v1.0
+          <q-tooltip class="bg-dark text-white">
+            Desarrollado por brandonstevenw0rk@gmail.com 
+          </q-tooltip>
+        </span>
       </div>
     </div>
   </q-footer>

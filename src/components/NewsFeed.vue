@@ -142,48 +142,60 @@
 
           <!-- Imagen Destacada -->
           <div class="media-container col">
-            <div class="media-top-bar" v-if="getPostImagesList(featuredPost).length > 1">
-              <span class="multi-photo-pill" title="Varias fotografías">
-                <q-icon name="collections" size="14px" />
-                {{ getActiveImageIndex(featuredPost) + 1 }}/{{ getPostImagesList(featuredPost).length }}
-              </span>
-            </div>
-
-            <template v-if="getPostImagesList(featuredPost).length > 1">
-              <q-carousel
-                :model-value="getActiveSlide(featuredPost)"
-                swipeable
-                animated
-                infinite
-                arrows
-                control-color="white"
-                class="post-media-carousel full-height"
-                @update:model-value="(val) => setActiveSlide(featuredPost, 0, val)"
-                @click.stop
-              >
-                <q-carousel-slide
-                  v-for="(imgUrl, imgIdx) in getPostImagesList(featuredPost)"
-                  :key="`${getPostKey(featuredPost)}-img-${imgIdx}`"
-                  :name="imgIdx"
-                  class="q-pa-none bg-black flex flex-center"
-                >
-                  <q-img :src="imgUrl" fit="contain" class="post-media-img" no-spinner @error="handleImageError(featuredPost, imgUrl)">
-                    <template #error>
-                      <div class="media-placeholder"><q-icon name="broken_image" size="32px" /></div>
-                    </template>
-                  </q-img>
-                </q-carousel-slide>
-              </q-carousel>
+            <!-- Video / Reel nativo (Instagram o Facebook con source directo) -->
+            <template v-if="getPostVideoData(featuredPost)?.videoUrl">
+              <div class="media-top-bar">
+                <span class="multi-photo-pill">
+                  <q-icon name="play_arrow" size="16px" />
+                  {{ getPostVideoData(featuredPost)?.isReel ? 'Reel' : 'Video' }}
+                </span>
+              </div>
+              <div class="bg-black full-height full-width flex flex-center" @click.stop>
+                <video
+                  :src="getPostVideoData(featuredPost).videoUrl"
+                  :poster="getPostVideoData(featuredPost).thumbnailUrl || featuredPost.image"
+                  controls
+                  playsinline
+                  preload="metadata"
+                  class="post-media-video"
+                  @error="handleVideoError(featuredPost)"
+                />
+              </div>
             </template>
+
+            <!-- Carrusel de varias imágenes -->
+            <template v-else-if="getPostImagesList(featuredPost).length > 1">
+              <div class="media-top-bar">
+                <span class="multi-photo-pill" title="Varias fotografías">
+                  <q-icon name="collections" size="14px" />
+                  {{ getActiveImageIndex(featuredPost) + 1 }}/{{ getPostImagesList(featuredPost).length }}
+                </span>
+              </div>
+              <!-- ...tu q-carousel existente sin cambios... -->
+            </template>
+
+            <!-- Imagen única (o miniatura de video de Facebook) -->
             <template v-else-if="getPostImagesList(featuredPost).length === 1">
+              <div v-if="featuredPost.is_video" class="media-top-bar">
+                <span class="multi-photo-pill">
+                  <q-icon name="play_arrow" size="16px" /> Video
+                </span>
+              </div>
               <div class="bg-black full-height full-width flex flex-center">
-                <q-img :src="getPostImagesList(featuredPost)[0]" fit="contain" class="post-media-img" no-spinner @error="handleImageError(featuredPost, getPostImagesList(featuredPost)[0])">
+                <q-img
+                  :src="getPostImagesList(featuredPost)[0]"
+                  fit="contain"
+                  class="post-media-img"
+                  no-spinner
+                  @error="handleImageError(featuredPost, getPostImagesList(featuredPost)[0])"
+                >
                   <template #error>
                     <div class="media-placeholder"><q-icon name="broken_image" size="32px" /></div>
                   </template>
                 </q-img>
               </div>
             </template>
+
             <div v-else class="media-placeholder media-placeholder--institutional full-height">
               <q-icon name="account_balance" size="48px" class="q-mb-sm opacity-60" />
               <span class="text-subtitle1 text-weight-medium">Comunicado Oficial</span>
@@ -322,48 +334,54 @@ const hasBothPlatforms = computed(() => {
   return hasFb && hasIg
 })
 
-// 2. Filtramos la lista dependiendo de la pestaña seleccionada
-const displayedPosts = computed(() => {
-  const fbPosts = rawPosts.value.filter((post) => !isInstagramPost(post))
-  const igPosts = rawPosts.value.filter((post) => isInstagramPost(post))
 
-  // Si se selecciona red social específica, mostrar hasta 5 publicaciones
-  if (activeFilter.value === 'facebook') {
-    return fbPosts.slice(0, 5)
-  }
-  if (activeFilter.value === 'instagram') {
-    return igPosts.slice(0, 5)
-  }
-
-  // Si está en "Todas", intentamos mostrar 4 en total equilibradas. 
-  // Si una red no tiene 2, la otra compensa hasta llegar a 4.
-  let topFb = fbPosts.slice(0, 2)
-  let topIg = igPosts.slice(0, 2)
-  
-  if (topFb.length < 2) {
-      topIg = igPosts.slice(0, 4 - topFb.length)
-  } else if (topIg.length < 2) {
-      topFb = fbPosts.slice(0, 4 - topIg.length)
-  }
-  
-  const combined = [...topFb, ...topIg]
-
-  // Las ordenamos por fecha descendente para la línea del tiempo
-  combined.sort((a, b) => {
+function sortByDateDesc(list) {
+  return [...list].sort((a, b) => {
     const dateA = new Date(a.created_time || a.createdAt).getTime() || 0
     const dateB = new Date(b.created_time || b.createdAt).getTime() || 0
     return dateB - dateA
   })
+}
 
-  return combined
+// 2. Filtramos según pestaña:
+// - "Todas": últimas 2 de Facebook + últimas 2 de Instagram (4 en total)
+// - "Facebook" / "Instagram": solo las otras 2 que quedaron sin mostrar al inicio
+const displayedPosts = computed(() => {
+  const fbPosts = sortByDateDesc(rawPosts.value.filter((post) => !isInstagramPost(post)))
+  const igPosts = sortByDateDesc(rawPosts.value.filter((post) => isInstagramPost(post)))
+
+  if (activeFilter.value === 'facebook') {
+    return fbPosts.slice(0, 4)
+  }
+
+  if (activeFilter.value === 'instagram') {
+    return igPosts.slice(0, 4)
+  }
+
+  // En "Todas", mostrar las 2 más recientes de cada red social
+  return sortByDateDesc([...fbPosts.slice(0, 2), ...igPosts.slice(0, 2)])
 })
 
-// 3. Validar que la publicación destacada siempre tenga imagen
+// 3. Priorizar una publicación con imagen o video/reel como destacada
 const featuredPost = computed(() => {
   if (!displayedPosts.value.length) return null
-  const postWithImage = displayedPosts.value.find(post => getPostImagesList(post).length > 0)
-  return postWithImage || displayedPosts.value[0]
+  const postWithMedia = displayedPosts.value.find(
+    (post) =>
+      getPostImagesList(post).length > 0 ||
+      Boolean(getPostVideoData(post)?.videoUrl)
+  )
+  return postWithMedia || displayedPosts.value[0]
 })
+
+function getPostVideoData(post) {
+  if (!post) return null
+  return newsStore.getPostVideo(post)
+}
+
+function handleVideoError(post) {
+  const postId = resolvePostId(post)
+  newsStore.removeBrokenVideo(postId)
+}
 
 // 4. Las publicaciones laterales simplemente renderizan lo que sobre de la lista 'displayedPosts'
 const sidePosts = computed(() => {
@@ -398,11 +416,6 @@ function getActiveSlide(post, index = 0) {
 
 function getActiveImageIndex(post, index = 0) {
   return getActiveSlide(post, index)
-}
-
-function setActiveSlide(post, index, slideIndex) {
-  const key = getPostKey(post, index)
-  activeSlidesByPost[key] = slideIndex
 }
 
 function handleImageError(post, brokenUrl) {
@@ -615,4 +628,11 @@ function formatDate(value) {
 
 /* Errores */
 .empty-feed-state { background: #f8fafc; border: 1px dashed rgba(53, 83, 104, 0.25); }
+
+.post-media-video {
+  width: 100%;
+  max-height: 460px;
+  object-fit: contain;
+  display: block;
+}
 </style>

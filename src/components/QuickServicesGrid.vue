@@ -43,7 +43,7 @@ const services = [
   { label: 'Impuestos', description: 'Consulta y pago de tasas municipales.', icon: 'request_quote', cta: 'Ver servicio', to: '/impuestos' },
   { label: 'Registro Civil', description: 'Partidas, constancias y certificaciones.', icon: 'badge', cta: 'Ver servicio', to: '/registro_civil' },
   { label: 'Atencion Ciudadana', description: 'Reportes, consultas y seguimiento.', icon: 'support_agent', cta: 'Contactar', to: '/contacto' },
-  { label: 'Portal de Transparencia', description: 'Documentos, informes y rendicion de cuentas.', icon: 'fact_check', cta: 'Explorar', to: '/reporte_antisoborno' },
+  { label: 'Canal de Denuncia Segura', description: 'Gestión Antisoborno · Reporte confidencial y anónimo', icon: 'fact_check', cta: 'Explorar', to: '/reporte_antisoborno' },
 ]
 
 const isHaloActive = ref(false)

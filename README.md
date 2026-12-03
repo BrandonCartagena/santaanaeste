@@ -1,9 +1,11 @@
 # Santa Ana Este (santaanaestepage)
 
 ## Install the dependencies
+Node Version: 22.22.0
+
 
 ```bash
-pnpm install
+npm install
 # or: yarn/npm/bun install
 ```
 
