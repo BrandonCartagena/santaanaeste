@@ -11,7 +11,12 @@
                 "titulo":"Pago de Impuestos Municipales",
                 "descripcion": "Cancelación de impuestos correspondientes al inmueble",
                 "icon":"payments",
-                "requisitos":["Recibo anterior o número de cuenta"]
+                "requisitos":["Estado de cuenta o recibo municipal para pagar tasas o impuestos pendientes en colecturía o en línea",
+                    "DUI del propietario o contribuyente",
+                    "Declaración jurada o formulario municipal (como formularios de actividad económica o inactividad)",
+                    "Estados financieros (Balance General y Estado de Resultados) o inventario general, cuando presentas declaraciones anuales de actividad económica o cierre",
+                    "Poder y copia de DUI, si actúa un apoderado."
+            ]
             },
             {
                 "titulo":"Solvencia Municipal",
